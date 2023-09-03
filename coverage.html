@@ -1,0 +1,1656 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>tooey: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/asciifaceman/tooey/backend.go (53.1%)</option>
+				
+				<option value="file1">github.com/asciifaceman/tooey/border.go (91.7%)</option>
+				
+				<option value="file2">github.com/asciifaceman/tooey/container.go (56.9%)</option>
+				
+				<option value="file3">github.com/asciifaceman/tooey/element.go (69.2%)</option>
+				
+				<option value="file4">github.com/asciifaceman/tooey/padding.go (66.7%)</option>
+				
+				<option value="file5">github.com/asciifaceman/tooey/rectangle.go (84.2%)</option>
+				
+				<option value="file6">github.com/asciifaceman/tooey/render.go (100.0%)</option>
+				
+				<option value="file7">github.com/asciifaceman/tooey/theme.go (100.0%)</option>
+				
+				<option value="file8">github.com/asciifaceman/tooey/title.go (90.5%)</option>
+				
+				<option value="file9">github.com/asciifaceman/tooey/utils.go (69.2%)</option>
+				
+				<option value="file10">github.com/asciifaceman/tooey/widgets/text.go (52.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Copyright 2017 Zack Guo &lt;zack.y.guo@gmail.com&gt;. All rights reserved.
+// Use of this source code is governed by a MIT license that can
+// be found in the LICENSE file.
+
+package tooey
+
+import (
+        "github.com/gdamore/tcell/v2"
+        "github.com/gdamore/tcell/v2/encoding"
+)
+
+var scrn tcell.Screen
+
+// Init initializes the screen and sets default styling
+func Init() error <span class="cov0" title="0">{
+        // This says it is deprecated and you only need to import the package
+        // but autoimport removes unused imports so...
+        encoding.Register()
+
+        s, err := tcell.NewScreen()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">if err = s.Init(); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">defaultStyle := tcell.StyleDefault.Background(tcell.ColorBlack).Foreground(tcell.ColorWhite)
+        s.SetStyle(defaultStyle)
+        s.Clear()
+
+        scrn = s
+
+        return nil</span>
+}
+
+// InitSim is just to support testing
+func InitSim() error <span class="cov8" title="1">{
+        s := tcell.NewSimulationScreen("")
+        if err := s.Init(); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">defaultStyle := tcell.StyleDefault.Background(tcell.ColorBlack).Foreground(tcell.ColorWhite)
+        s.SetStyle(defaultStyle)
+        s.Clear()
+        scrn = s
+        return nil</span>
+}
+
+// Close is refactor of close
+func Close() <span class="cov8" title="1">{
+        maybePanic := recover()
+        scrn.Fini()
+        if maybePanic != nil </span><span class="cov0" title="0">{
+                panic(maybePanic)</span>
+        }
+}
+
+// GetRootScreen returns the root screen tooey writes to
+func GetRootScreen() tcell.Screen <span class="cov8" title="1">{
+        return scrn
+}</span>
+
+// PollEvents returns a poll of events for the
+// root screen
+func PollEvents() tcell.Event <span class="cov0" title="0">{
+        return scrn.PollEvent()
+}</span>
+
+// DrawableDimensions is the same as TerminalDimensions -1 to represent visibly drawable space in
+// most terminals
+func DrawableDimensions() (int, int) <span class="cov8" title="1">{
+        width, height := TerminalDimensions()
+        return width - 1, height - 1
+}</span>
+
+// Terminal dimensions returns an aggregate dimension for the terminal
+// but it often is clipped on the right and buttom
+// Use DrawableDimensions to get visible terminal dimensions
+func TerminalDimensions() (int, int) <span class="cov8" title="1">{
+        scrn.Sync()
+        width, height := scrn.Size()
+        return width, height
+}</span>
+
+// Sync ...
+func Sync() <span class="cov0" title="0">{
+        scrn.Sync()
+}</span>
+
+// Clear the global screen
+func Clear() <span class="cov8" title="1">{
+        scrn.Clear()
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package tooey
+
+import "github.com/gdamore/tcell/v2"
+
+// NewDefaultBorder returns a border with the default character set
+func NewDefaultBorder(theme *Theme) *Border <span class="cov8" title="1">{
+        if theme == nil </span><span class="cov0" title="0">{
+                theme = DefaultTheme
+        }</span>
+
+        <span class="cov8" title="1">return &amp;Border{
+                Enabled: true,
+                Theme:   theme,
+                Chars:   theme.Chars,
+                Left:    true,
+                Top:     true,
+                Right:   true,
+                Bottom:  true,
+        }</span>
+}
+
+// Border contains the definition and drawing logic
+// of an element border
+type Border struct {
+        Enabled bool
+        Theme   *Theme
+        Chars   *Chars
+
+        Left   bool
+        Top    bool
+        Right  bool
+        Bottom bool
+}
+
+// SetChars sets the char map for borders
+func (b *Border) SetChars(chars *Chars) <span class="cov0" title="0">{
+        b.Chars = chars
+}</span>
+
+// Draw the borders for the given rect to the given tcell.Screen
+func (b *Border) Draw(s tcell.Screen, rect *Rectangle) <span class="cov8" title="1">{
+
+        if b.Enabled </span><span class="cov8" title="1">{
+                for col := rect.X1(); col &lt;= rect.X2(); col++ </span><span class="cov8" title="1">{
+
+                        if b.Top </span><span class="cov8" title="1">{
+                                s.SetContent(col, rect.Y1(), b.Chars.HLine, nil, b.Theme.Border.Style)
+                        }</span>
+
+                        <span class="cov8" title="1">if b.Bottom </span><span class="cov8" title="1">{
+                                s.SetContent(col, rect.Y2(), b.Chars.HLine, nil, b.Theme.Border.Style)
+                        }</span>
+
+                }
+
+                <span class="cov8" title="1">for row := rect.Y1(); row &lt;= rect.Y2(); row++ </span><span class="cov8" title="1">{
+
+                        if b.Left </span><span class="cov8" title="1">{
+                                s.SetContent(rect.X1(), row, b.Chars.VLine, nil, b.Theme.Border.Style)
+                        }</span>
+
+                        <span class="cov8" title="1">if b.Right </span><span class="cov8" title="1">{
+                                s.SetContent(rect.X2(), row, b.Chars.VLine, nil, b.Theme.Border.Style)
+                        }</span>
+                }
+
+                // Patch corners as necessary
+                <span class="cov8" title="1">if !rect.ZeroSize() </span><span class="cov8" title="1">{
+                        if b.Top &amp;&amp; b.Left </span><span class="cov8" title="1">{
+                                s.SetContent(rect.X1(), rect.Y1(), b.Chars.ULCorner, nil, b.Theme.Border.Style)
+                        }</span>
+                        <span class="cov8" title="1">if b.Top &amp;&amp; b.Right </span><span class="cov8" title="1">{
+                                s.SetContent(rect.X2(), rect.Y1(), b.Chars.URCorner, nil, b.Theme.Border.Style)
+                        }</span>
+                        <span class="cov8" title="1">if b.Left &amp;&amp; b.Bottom </span><span class="cov8" title="1">{
+                                s.SetContent(rect.X1(), rect.Y2(), b.Chars.LLCorner, nil, b.Theme.Border.Style)
+                        }</span>
+                        <span class="cov8" title="1">if b.Bottom &amp;&amp; b.Right </span><span class="cov8" title="1">{
+                                s.SetContent(rect.X2(), rect.Y2(), b.Chars.LRCorner, nil, b.Theme.Border.Style)
+                        }</span>
+                }
+
+        }
+
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package tooey
+
+import (
+        "github.com/gdamore/tcell/v2"
+)
+
+type FlexDirection uint
+
+const (
+        FlexColumn        FlexDirection = iota
+        FlexColumnReverse               // NOT IMPLEMENTED
+        FlexRow
+        FlexRowReverse // NOT IMPLEMENTED
+)
+
+// NewContainer returns a new default configuration Container
+//
+// A theme can be passed at this time or nil for defaults or to configure later
+func NewContainer(theme *Theme) *Container <span class="cov8" title="1">{
+        return &amp;Container{
+                Direction: FlexRow,
+                Element:   *NewElement(theme),
+                Theme:     theme,
+        }
+}</span>
+
+// Container is an element that holds other elements within
+type Container struct {
+        Element
+        Direction FlexDirection
+        Children  []ContainerChild
+        Theme     *Theme
+}
+
+// ContainerChild which represents a member of the flex
+// Grow is added up then divided by the total grow
+// to find the ratio of space each child will consume
+type ContainerChild struct {
+        Drawable bool
+        Contents interface{}
+        Grow     float64
+}
+
+// NewFlexChild produces a ContainerChild which can be Wrapped
+func NewFlexChild(grow float64, i ...interface{}) ContainerChild <span class="cov8" title="1">{
+        _, ok := i[0].(Drawable)
+        child := i[0]
+        if !ok </span><span class="cov0" title="0">{
+                child = i
+        }</span>
+
+        <span class="cov8" title="1">return ContainerChild{
+                Drawable: ok,
+                Contents: child,
+                Grow:     grow,
+        }</span>
+}
+
+// Wrap embeds the given objects within the container
+// using a top-level container that will fill it's available space
+func (c *Container) Wrap(children ...interface{}) <span class="cov8" title="1">{
+        child := ContainerChild{
+                Drawable: false,
+                Contents: children,
+                Grow:     1.0,
+        }
+        c.RecursiveWrap(child)
+}</span>
+
+// RecursiveWrap wraps a tree of children
+func (c *Container) RecursiveWrap(child ContainerChild) <span class="cov8" title="1">{
+
+        if child.Drawable </span><span class="cov8" title="1">{
+                c.Children = append(c.Children, child)
+        }</span> else<span class="cov8" title="1"> {
+
+                children := InterfaceSlice(child.Contents)
+
+                for i := 0; i &lt; len(children); i++ </span><span class="cov8" title="1">{
+                        if children[i] == nil </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">ch, _ := children[i].(ContainerChild)
+                        c.RecursiveWrap(ch)</span>
+                }
+
+        }
+
+}
+
+// DrawFlexRow will draw the contents as a flexible row
+func (c *Container) DrawFlexRow(s tcell.Screen) <span class="cov8" title="1">{
+
+        totalFlex := 0.0
+
+        for _, child := range c.Children </span><span class="cov8" title="1">{
+                totalFlex += child.Grow
+        }</span>
+
+        <span class="cov8" title="1">width := float64(c.GetInnerRect().Dx())
+
+        lastPosition := c.InnerX1()
+
+        for _, child := range c.Children </span><span class="cov8" title="1">{
+                childRatio := child.Grow / totalFlex // mult by available width
+                childWidth := width * childRatio
+
+                drawableChild := child.Contents.(Drawable)
+
+                x := lastPosition
+                y := c.InnerY1()
+                w := int(childWidth)
+                h := c.InnerY2()
+
+                if x+w &gt; c.GetInnerRect().Dx() </span><span class="cov8" title="1">{
+                        w--
+                }</span>
+
+                <span class="cov8" title="1">drawableChild.SetRect(x, y, x+w, h)
+
+                drawableChild.Lock()
+                drawableChild.Draw(s)
+                drawableChild.Unlock()
+
+                lastPosition = x + w + 1</span>
+
+        }
+}
+
+// DrawFlexColumn will draw the contents as a flexible column
+func (c *Container) DrawFlexColumn(s tcell.Screen) <span class="cov0" title="0">{
+        totalFlex := c.calcFlex()
+
+        height := float64(c.GetInnerRect().Dy())
+
+        lastPosition := c.InnerY1()
+
+        for _, child := range c.Children </span><span class="cov0" title="0">{
+                childRatio := child.Grow / totalFlex
+                childHeight := height * childRatio
+
+                drawableChild := child.Contents.(Drawable)
+
+                x := c.InnerX1()
+                y := lastPosition
+                w := c.InnerX2()
+                h := int(childHeight)
+
+                if y+h &gt; c.GetInnerRect().Dy() </span><span class="cov0" title="0">{
+                        h--
+                }</span>
+
+                <span class="cov0" title="0">drawableChild.SetRect(x, y, w, y+h)
+
+                drawableChild.Lock()
+                drawableChild.Draw(s)
+                drawableChild.Unlock()
+
+                lastPosition = y + h + 1</span>
+        }
+}
+
+// Draw draws the row or col flex and their children
+func (c *Container) Draw(s tcell.Screen) <span class="cov8" title="1">{
+        c.Element.Draw(s)
+
+        switch c.Direction </span>{
+        case FlexColumn:<span class="cov0" title="0">
+                c.DrawFlexColumn(s)</span>
+        case FlexColumnReverse:<span class="cov0" title="0">
+                panic("FlexColumnReverse not yet implemented")</span>
+        case FlexRow:<span class="cov8" title="1">
+                c.DrawFlexRow(s)</span>
+        case FlexRowReverse:<span class="cov0" title="0">
+                panic("FlexRowReverse not yet implemented")</span>
+        default:<span class="cov0" title="0">
+                panic("No flex direction selected")</span>
+        }
+
+}
+
+// calcFlex just adds up the flex Grows across the container's children
+func (c *Container) calcFlex() float64 <span class="cov0" title="0">{
+        totalFlex := 0.0
+
+        for _, child := range c.Children </span><span class="cov0" title="0">{
+                totalFlex += child.Grow
+        }</span>
+
+        <span class="cov0" title="0">return totalFlex</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package tooey
+
+import (
+        "github.com/gdamore/tcell/v2"
+)
+
+// NewElement returns a stable empty Element ready to be modified
+func NewElement(theme *Theme) *Element <span class="cov8" title="1">{
+        if theme == nil </span><span class="cov8" title="1">{
+                theme = DefaultTheme
+        }</span>
+
+        <span class="cov8" title="1">e := &amp;Element{
+                Rectangle: NewRectangle(nil),
+                Border:    NewDefaultBorder(theme),
+                Title:     NewTitle(theme),
+                Theme:     theme,
+        }
+
+        return e</span>
+}
+
+// Element is the base drawable struct inherited by most widgets
+// Element manages size, positin, inner drawable space
+// All other ui elements will inherit
+type Element struct {
+        Rectangle
+        Theme  *Theme
+        Border *Border
+        Title  *Title
+}
+
+// SetTheme will set the theme of the element
+func (e *Element) SetTheme(theme *Theme) <span class="cov0" title="0">{
+        e.Theme = theme
+        e.Border.Theme = theme
+        e.Title.Theme = theme
+}</span>
+
+// SetBorderCharacters allows you to set the border characters
+// for an element without touching the theme
+func (e *Element) SetBorderCharacters(chars *Chars) <span class="cov0" title="0">{
+        e.Border.SetChars(chars)
+}</span>
+
+// Draw call on the element to write to the tcell.Screen
+func (e *Element) Draw(s tcell.Screen) <span class="cov8" title="1">{
+
+        // Draw body of the element
+        for y := e.Y1(); y &lt; e.Y2(); y++ </span><span class="cov8" title="1">{
+                for x := e.X1(); x &lt; e.X2(); x++ </span><span class="cov8" title="1">{
+                        s.SetContent(x, y, ' ', nil, e.Theme.Element.Style)
+                }</span>
+        }
+
+        // Draw the border
+        <span class="cov8" title="1">e.Border.Draw(s, &amp;e.Rectangle)
+
+        // Draw the title
+        e.Title.Draw(s, &amp;e.Rectangle)</span>
+
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package tooey
+
+// Padding provides an inset from an outer edge
+type Padding struct {
+        Left   int
+        Top    int
+        Right  int
+        Bottom int
+}
+
+// NewDefaultPadding returns a global padding of 1 all around
+// which can account for a basic border
+func NewDefaultPadding() *Padding <span class="cov8" title="1">{
+        return &amp;Padding{
+                Left:   1,
+                Top:    1,
+                Right:  1,
+                Bottom: 1,
+        }
+}</span>
+
+// NewTitlePadding returns a left &amp; right padding of 2 to give the title
+// more room to breathe
+func NewTitlePadding() *Padding <span class="cov8" title="1">{
+        return &amp;Padding{
+                Left:   2,
+                Top:    1,
+                Right:  2,
+                Bottom: 1,
+        }
+}</span>
+
+// NewPadding returns an empty padding
+func NewPadding() *Padding <span class="cov0" title="0">{
+        return &amp;Padding{
+                Left:   0,
+                Top:    0,
+                Right:  0,
+                Bottom: 0,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package tooey
+
+import (
+        "image"
+        "sync"
+)
+
+func NewRectangle(padding *Padding) Rectangle <span class="cov8" title="1">{
+        if padding == nil </span><span class="cov8" title="1">{
+                padding = NewDefaultPadding()
+        }</span>
+
+        <span class="cov8" title="1">return Rectangle{
+                Padding: padding,
+        }</span>
+}
+
+// Rectangle is a convenience extension of the stdlib
+// image.Rectangle
+type Rectangle struct {
+        image.Rectangle
+        // Padding should only affect objects within a rectangle
+        // not the outer bounds of the rectangle
+        Padding *Padding
+
+        sync.Mutex
+}
+
+// SetRect defines the boundaries of the rectangle
+func (r *Rectangle) SetRect(x1 int, y1 int, x2 int, y2 int) <span class="cov8" title="1">{
+        r.Rectangle = image.Rect(x1, y1, x2, y2)
+}</span>
+
+// GetRect returns the current underlying image.Rectangle
+func (r *Rectangle) GetRect() image.Rectangle <span class="cov0" title="0">{
+        return r.Rectangle
+}</span>
+
+// GetInnerRect returns the bounds of the inner padded rectangle
+func (r *Rectangle) GetInnerRect() image.Rectangle <span class="cov8" title="1">{
+        return image.Rect(r.InnerX1(), r.InnerY1(), r.InnerX2(), r.InnerY2())
+}</span>
+
+// X1 returns the rectangle's Min.X point
+func (r *Rectangle) X1() int <span class="cov8" title="1">{
+        return r.Min.X
+}</span>
+
+// X2 returns the rectangle's Max.X point
+func (r *Rectangle) X2() int <span class="cov8" title="1">{
+        return r.Max.X
+}</span>
+
+// Y1 returns the rectangle's Min.Y point
+func (r *Rectangle) Y1() int <span class="cov8" title="1">{
+        return r.Min.Y
+}</span>
+
+// Y2 returns the rectangle's Max.Y point
+func (r *Rectangle) Y2() int <span class="cov8" title="1">{
+        return r.Max.Y
+}</span>
+
+// InnerX1 returns X1 with padding
+func (r *Rectangle) InnerX1() int <span class="cov8" title="1">{
+        return r.X1() + r.Padding.Left
+}</span>
+
+// InnerX2 returns X2 with padding
+func (r *Rectangle) InnerX2() int <span class="cov8" title="1">{
+        return r.X2() - r.Padding.Right
+}</span>
+
+// InnerY1 returns Y1 with padding
+func (r *Rectangle) InnerY1() int <span class="cov8" title="1">{
+        return r.Y1() + r.Padding.Top
+}</span>
+
+// InnerY2 returns Y2 with padding
+func (r *Rectangle) InnerY2() int <span class="cov8" title="1">{
+        return r.Y2() - r.Padding.Bottom
+}</span>
+
+// DrawableWidth returns the max width of the rectangle minus padding
+func (r *Rectangle) DrawableWidth() int <span class="cov8" title="1">{
+        return r.X2() - r.X1() - r.Padding.Left - r.Padding.Right
+}</span>
+
+// DrawableHeight returns the max height of the rectangle minux padding
+func (r *Rectangle) DrawableHeight() int <span class="cov0" title="0">{
+        return r.Y2() - r.Y1() - r.Padding.Top - r.Padding.Bottom
+}</span>
+
+// ZeroSize returns true if the rectangle has no size
+func (r *Rectangle) ZeroSize() bool <span class="cov8" title="1">{
+        if r.Y1() == r.Y2() &amp;&amp; r.X1() == r.X2() </span><span class="cov0" title="0">{
+                return true
+        }</span> else<span class="cov8" title="1"> {
+                return false
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">// Copyright 2017 Zack Guo &lt;zack.y.guo@gmail.com&gt;. All rights reserved.
+// Use of this source code is governed by a MIT license that can
+// be found in the LICENSE file.
+
+package tooey
+
+import (
+        "image"
+        "sync"
+
+        "github.com/gdamore/tcell/v2"
+)
+
+// Drawable represents a renderable item
+type Drawable interface {
+        GetRect() image.Rectangle
+        GetInnerRect() image.Rectangle
+        // SetRect x1, y1, x2, y2
+        SetRect(int, int, int, int)
+        Draw(tcell.Screen)
+        SetTheme(*Theme)
+        sync.Locker
+}
+
+// Render locks and draws the passed Drawables
+func Render(items ...Drawable) <span class="cov8" title="1">{
+        for _, item := range items </span><span class="cov8" title="1">{
+                item.Lock()
+                item.Draw(scrn)
+                item.Unlock()
+        }</span>
+        <span class="cov8" title="1">scrn.Show()</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package tooey
+
+import (
+        "github.com/gdamore/tcell/v2"
+)
+
+const (
+        DefaultULCorner = tcell.RuneULCorner
+        DefaultURCorner = tcell.RuneURCorner
+        DefaultLLCorner = tcell.RuneLLCorner
+        DefaultLRCorner = tcell.RuneLRCorner
+        DefaultHLine    = tcell.RuneHLine
+        DefaultVLine    = tcell.RuneVLine
+)
+
+// Chars is to enable theming border characters
+type Chars struct {
+        HLine    rune
+        VLine    rune
+        ULCorner rune
+        URCorner rune
+        LLCorner rune
+        LRCorner rune
+}
+
+// NewDefaultChars returns the default character set
+// for borders
+func NewDefaultChars() *Chars <span class="cov8" title="1">{
+        return &amp;Chars{
+                HLine:    DefaultHLine,
+                VLine:    DefaultVLine,
+                ULCorner: DefaultULCorner,
+                URCorner: DefaultURCorner,
+                LLCorner: DefaultLLCorner,
+                LRCorner: DefaultLRCorner,
+        }
+}</span>
+
+var DefaultStylized = &amp;Chars{
+        HLine:    DefaultHLine,
+        VLine:    DefaultVLine,
+        ULCorner: '╒',
+        URCorner: DefaultURCorner,
+        LLCorner: DefaultLLCorner,
+        LRCorner: DefaultLRCorner,
+}
+
+// RoundedBarBorderChars is like the Default border but the
+// corners are rounded
+var RoundedBarBorderChars = &amp;Chars{
+        HLine:    DefaultHLine,
+        VLine:    DefaultVLine,
+        ULCorner: '╭',
+        URCorner: '╮',
+        LLCorner: '╰',
+        LRCorner: '╯',
+}
+
+// CornersOnlyBorderChars will only render corners
+// with triangle ascii
+var CornersOnlyBorderChars = &amp;Chars{
+        HLine:    ' ',
+        VLine:    ' ',
+        ULCorner: '◤',
+        URCorner: '◥',
+        LLCorner: '◣',
+        LRCorner: '◢',
+}
+
+// DoubleBarBorder is like the Default border but with
+// double bars for more dramatic effect // rune(2550)
+var DoubleBarBorderChars = &amp;Chars{
+        HLine:    '═',
+        VLine:    '║',
+        ULCorner: '╔',
+        URCorner: '╗',
+        LLCorner: '╚',
+        LRCorner: '╝',
+}
+
+/*
+Theme is a bundle of Styles for different elements, subelements, and widgets
+If Inherit is true in the theme, then when a theme is set it will propagate the Default
+down to the others
+*/
+type Theme struct {
+        Default Style
+        Element Style
+        Border  Style
+        Title   Style
+        Text    Style
+        Chars   *Chars
+}
+
+// DefaultTheme is a basic white foreground and black background for all elements
+var DefaultTheme = &amp;Theme{
+        Default: StyleDefault,
+        Element: StyleClear,
+        Border:  StyleDefault,
+        Title:   StyleDefault,
+        Text:    StyleDefault,
+        Chars:   NewDefaultChars(),
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package tooey
+
+import (
+        "fmt"
+        "strings"
+
+        "github.com/gdamore/tcell/v2"
+)
+
+// NewTitle returns a basic empty title
+func NewTitle(theme *Theme) *Title <span class="cov8" title="1">{
+        if theme == nil </span><span class="cov0" title="0">{
+                theme = DefaultTheme
+        }</span>
+
+        <span class="cov8" title="1">return &amp;Title{
+                Padding: NewTitlePadding(),
+                Theme:   theme,
+        }</span>
+}
+
+// Title represents a rendered title in the header of an Element
+type Title struct {
+        Content string
+        Padding *Padding
+        Theme   *Theme
+}
+
+// Draw the title
+func (t *Title) Draw(s tcell.Screen, rect *Rectangle) <span class="cov8" title="1">{
+        if len(t.Content) == 0 </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">w := rect.DrawableWidth()
+        //draw := TrimString(t.Content, w-1)
+
+        row := rect.Y1()
+        col := rect.X1() + rect.Padding.Left
+
+        leftPad := ""
+        if t.Padding.Left &gt; 0 </span><span class="cov8" title="1">{
+                leftPad = strings.Repeat(" ", t.Padding.Left)
+        }</span>
+        <span class="cov8" title="1">rightPad := ""
+        if t.Padding.Right &gt; 0 </span><span class="cov8" title="1">{
+                rightPad = strings.Repeat(" ", t.Padding.Right)
+        }</span>
+
+        <span class="cov8" title="1">draw := TrimString(t.Content, w-len(leftPad)-len(rightPad)-1)
+
+        draw = fmt.Sprintf("%s%s%s", leftPad, draw, rightPad)
+
+        for _, r := range draw </span><span class="cov8" title="1">{
+                s.SetContent(col, row, r, nil, t.Theme.Title.Style)
+                col++
+
+                if col+1 &gt; rect.X2()-rect.Padding.Right </span><span class="cov0" title="0">{
+                        // add ... at some point
+                        break</span>
+                }
+        }
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package tooey
+
+import (
+        "fmt"
+        "math"
+        "reflect"
+        "unicode"
+
+        "github.com/davecgh/go-spew/spew"
+        rw "github.com/mattn/go-runewidth"
+)
+
+// InterfaceSlice takes an []interface{} represented as an interface{} and converts it
+// https://stackoverflow.com/questions/12753805/type-converting-slices-of-interfaces-in-go
+func InterfaceSlice(slice interface{}) []interface{} <span class="cov8" title="1">{
+        s := reflect.ValueOf(slice)
+        if s.Kind() != reflect.Slice </span><span class="cov0" title="0">{
+                panic(fmt.Sprintf("InterfaceSlice() given a non-slice type: %v [%v]", s.Kind(), spew.Sdump(slice)))</span>
+        }
+
+        <span class="cov8" title="1">ret := make([]interface{}, s.Len())
+
+        for i := 0; i &lt; s.Len(); i++ </span><span class="cov8" title="1">{
+                ret[i] = s.Index(i).Interface()
+        }</span>
+
+        <span class="cov8" title="1">return ret</span>
+}
+
+// TrimString trims a string to a max length and adds '…' to the end if it was trimmed.
+func TrimString(s string, w int) string <span class="cov8" title="1">{
+        if w &lt;= 0 </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">if rw.StringWidth(s) &gt; w </span><span class="cov8" title="1">{
+                return rw.Truncate(s, w, string(ELLIPSES))
+        }</span>
+        <span class="cov8" title="1">return s</span>
+}
+
+// ShiftRuneSliceRight takes a []rune and shifts everything right, wrapping the right
+// most character back to the left most position
+func ShiftRuneSliceRight(slice []rune) []rune <span class="cov8" title="1">{
+        if len(slice) &lt; 1 </span><span class="cov0" title="0">{
+                return slice
+        }</span>
+
+        <span class="cov8" title="1">contentLength := len(slice)
+        newSlice := make([]rune, 0)
+
+        newSlice = append(newSlice, slice[contentLength-1])
+        for i, r := range slice </span><span class="cov8" title="1">{
+                if i == contentLength-1 </span><span class="cov8" title="1">{
+                        break</span>
+                }
+                <span class="cov8" title="1">newSlice = append(newSlice, r)</span>
+        }
+
+        <span class="cov8" title="1">return newSlice</span>
+
+}
+
+// ShiftRuneSliceLeft takes a []rune and shifts everything left, wrapping the
+// right most character back to the right most position
+func ShiftRuneSliceLeft(slice []rune) []rune <span class="cov8" title="1">{
+        if len(slice) &lt; 1 </span><span class="cov0" title="0">{
+                return slice
+        }</span>
+
+        <span class="cov8" title="1">newSlice := append(slice[1:], slice[0])
+
+        return newSlice</span>
+
+}
+
+// ShiftRuneWhitespaceToLeft takes a []rune and moves all whitespace to the left
+func ShiftRuneWhitespaceToLeft(slice []rune) []rune <span class="cov8" title="1">{
+        if len(slice) &lt; 1 </span><span class="cov0" title="0">{
+                return slice
+        }</span>
+
+        <span class="cov8" title="1">contentLength := len(slice)
+        newSlice := slice
+
+        if !ContainsNonWhitespace(slice) </span><span class="cov8" title="1">{
+                return slice
+        }</span>
+
+        <span class="cov8" title="1">for </span><span class="cov8" title="1">{
+                if unicode.IsSpace(newSlice[contentLength-1]) </span><span class="cov8" title="1">{
+                        newSlice = ShiftRuneSliceRight(newSlice)
+                }</span> else<span class="cov8" title="1"> {
+                        break</span>
+                }
+        }
+        <span class="cov8" title="1">return newSlice</span>
+}
+
+// ShiftRuneWhitespaceToRight takes a []rune and moves all whitespace to the right
+func ShiftRuneWhitespaceToRight(slice []rune) []rune <span class="cov8" title="1">{
+        if !ContainsNonWhitespace(slice) || len(slice) &lt; 1 </span><span class="cov8" title="1">{
+                return slice
+        }</span>
+
+        <span class="cov8" title="1">newSlice := slice
+
+        for </span><span class="cov8" title="1">{
+                if unicode.IsSpace(newSlice[0]) </span><span class="cov8" title="1">{
+                        newSlice = ShiftRuneSliceLeft(newSlice)
+                }</span> else<span class="cov8" title="1"> {
+                        break</span>
+                }
+        }
+        <span class="cov8" title="1">return newSlice</span>
+}
+
+/*
+        SpreadWhitespaceAcrossSliceInterior takes a []rune
+
+and attempts to distribute it's whitespace across the
+width of the slice interior but not at the outside edges
+
+Take the string "abc def   gh ij   "
+
+"abc_def___gh_ij___" would try to make "abc___def__gh___ij"
+"__abc_def___gh_ij" would try to make "abc__def__gh___ij"
+*/
+func SpreadWhitespaceAcrossSliceInterior(slice []rune) []rune <span class="cov8" title="1">{
+        wordCount := CountWordsInRuneSlice(slice)
+
+        if !ContainsNonWhitespace(slice) || len(slice) &lt; 1 || wordCount &lt; 2 </span><span class="cov8" title="1">{
+                return slice
+        }</span>
+
+        // Shift all right whitespace to the left
+        <span class="cov8" title="1">newSlice := ShiftRuneWhitespaceToLeft(slice)
+
+        // Move left whitespace inwards
+        newSlice = NormalizeLeftWhitespace(newSlice)
+        //newSlice = NormalizeLeftWhitespace(newSlice)
+
+        return newSlice</span>
+}
+
+// CheckWhichPositionHasFewest returns index of the position with the lowest
+// count
+func CheckWhichPositionHasFewest(positions []int) int <span class="cov8" title="1">{
+        lowestIndex := 0
+        lowestCount, _ := GetMaxIntFromSlice(positions)
+        if lowestCount == 0 </span><span class="cov8" title="1">{
+                // TODO: figure out what to do here, tighten this up
+                // I mean it works for now but will we find a condition when it doesn't
+                return 0
+        }</span>
+
+        <span class="cov8" title="1">for i, count := range positions </span><span class="cov8" title="1">{
+
+                if count &lt; lowestCount </span><span class="cov8" title="1">{
+                        lowestCount = count
+                        lowestIndex = i
+                }</span>
+
+        }
+
+        <span class="cov8" title="1">return lowestIndex</span>
+}
+
+func NormalizeLeftWhitespace(slice []rune) []rune <span class="cov8" title="1">{
+        wordCount := CountWordsInRuneSlice(slice)
+
+        if !ContainsNonWhitespace(slice) || len(slice) &lt; 1 || wordCount &lt; 2 </span><span class="cov8" title="1">{
+                return slice
+        }</span>
+
+        <span class="cov8" title="1">newSlice := slice
+        position := make([]int, wordCount)
+
+OUTER:
+        for </span><span class="cov8" title="1">{
+                insideWord := false
+                //interior := false
+                if unicode.IsSpace(newSlice[0]) </span><span class="cov8" title="1">{
+                        wordIndex := 0
+                        for i, r := range newSlice </span><span class="cov8" title="1">{
+                                bestIndex := CheckWhichPositionHasFewest(position)
+                                // range through the runes and detect words
+                                // place left spaces throughout the rune slice between words interior
+
+                                if !unicode.IsSpace(r) </span><span class="cov8" title="1">{
+                                        if !insideWord </span><span class="cov8" title="1">{
+                                                insideWord = true
+                                        }</span>
+                                } else<span class="cov8" title="1"> {
+                                        if insideWord </span><span class="cov8" title="1">{
+                                                insideWord = false
+                                                wordIndex++
+                                        }</span>
+                                }
+
+                                <span class="cov8" title="1">if i == len(newSlice) </span><span class="cov0" title="0">{
+                                        // if we reached the end without finding a spot
+                                        // give up continue
+                                        break OUTER</span>
+                                }
+                                <span class="cov8" title="1">if bestIndex == wordIndex </span><span class="cov8" title="1">{
+                                        if unicode.IsSpace(r) </span><span class="cov8" title="1">{
+                                                newSlice = newSlice[1:]
+                                                newSlice = append(newSlice[:i+1], newSlice[i:]...)
+                                                newSlice[i] = rune(' ')
+                                                position[wordIndex]++
+                                                break</span>
+                                        }
+                                }
+                        }
+                } else<span class="cov8" title="1"> {
+                        break</span>
+                }
+        }
+
+        <span class="cov8" title="1">return newSlice</span>
+}
+
+// CountWordsInRuneSlice counts how many blocks of non-whitespace characters
+// are inside the rune
+//
+// This can be used to traverse whitespace between the left and right boundaries
+// use count-1 for right bound to prevent traversing outside of the word bounds
+func CountWordsInRuneSlice(slice []rune) int <span class="cov8" title="1">{
+        count := 0
+        insideWord := false
+
+        for _, r := range slice </span><span class="cov8" title="1">{
+                if !unicode.IsSpace(r) </span><span class="cov8" title="1">{
+                        if !insideWord </span><span class="cov8" title="1">{
+                                insideWord = true
+                                count++
+                        }</span>
+                } else<span class="cov8" title="1"> {
+                        if insideWord </span><span class="cov8" title="1">{
+                                insideWord = false
+                        }</span>
+                }
+
+        }
+
+        <span class="cov8" title="1">return count</span>
+}
+
+// CountWhiteSpace returns a count of the number of space characters in a []rune
+func CountWhiteSpace(slice []rune) int <span class="cov8" title="1">{
+        count := 0
+
+        for _, r := range slice </span><span class="cov8" title="1">{
+                if unicode.IsSpace(r) </span><span class="cov8" title="1">{
+                        count++
+                }</span>
+        }
+
+        <span class="cov8" title="1">return count</span>
+}
+
+// ContainsNonWhitespace returns true if a given rune slice has any non-whitespace
+// runes
+func ContainsNonWhitespace(slice []rune) bool <span class="cov8" title="1">{
+        for _, r := range slice </span><span class="cov8" title="1">{
+                if !unicode.IsSpace(r) </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func SelectColor(colors []Color, index int) Color <span class="cov0" title="0">{
+        return colors[index%len(colors)]
+}</span>
+
+func SelectStyle(styles []Style, index int) Style <span class="cov0" title="0">{
+        return styles[index%len(styles)]
+}</span>
+
+// Math ------------------------------------------------------------------------
+
+func SumIntSlice(slice []int) int <span class="cov0" title="0">{
+        sum := 0
+        for _, val := range slice </span><span class="cov0" title="0">{
+                sum += val
+        }</span>
+        <span class="cov0" title="0">return sum</span>
+}
+
+func SumFloat64Slice(data []float64) float64 <span class="cov0" title="0">{
+        sum := 0.0
+        for _, v := range data </span><span class="cov0" title="0">{
+                sum += v
+        }</span>
+        <span class="cov0" title="0">return sum</span>
+}
+
+func GetMaxIntFromSlice(slice []int) (int, error) <span class="cov8" title="1">{
+        if len(slice) == 0 </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("cannot get max value from empty slice")
+        }</span>
+        <span class="cov8" title="1">var max int
+        for _, val := range slice </span><span class="cov8" title="1">{
+                if val &gt; max </span><span class="cov8" title="1">{
+                        max = val
+                }</span>
+        }
+        <span class="cov8" title="1">return max, nil</span>
+}
+
+func GetMaxFloat64FromSlice(slice []float64) (float64, error) <span class="cov0" title="0">{
+        if len(slice) == 0 </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("cannot get max value from empty slice")
+        }</span>
+        <span class="cov0" title="0">var max float64
+        for _, val := range slice </span><span class="cov0" title="0">{
+                if val &gt; max </span><span class="cov0" title="0">{
+                        max = val
+                }</span>
+        }
+        <span class="cov0" title="0">return max, nil</span>
+}
+
+func GetMaxFloat64From2dSlice(slices [][]float64) (float64, error) <span class="cov0" title="0">{
+        if len(slices) == 0 </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("cannot get max value from empty slice")
+        }</span>
+        <span class="cov0" title="0">var max float64
+        for _, slice := range slices </span><span class="cov0" title="0">{
+                for _, val := range slice </span><span class="cov0" title="0">{
+                        if val &gt; max </span><span class="cov0" title="0">{
+                                max = val
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return max, nil</span>
+}
+
+func RoundFloat64(x float64) float64 <span class="cov0" title="0">{
+        return math.Floor(x + 0.5)
+}</span>
+
+func FloorFloat64(x float64) float64 <span class="cov0" title="0">{
+        return math.Floor(x)
+}</span>
+
+func AbsInt(x int) int <span class="cov0" title="0">{
+        if x &gt;= 0 </span><span class="cov0" title="0">{
+                return x
+        }</span>
+        <span class="cov0" title="0">return -x</span>
+}
+
+func MinFloat64(x, y float64) float64 <span class="cov0" title="0">{
+        if x &lt; y </span><span class="cov0" title="0">{
+                return x
+        }</span>
+        <span class="cov0" title="0">return y</span>
+}
+
+func MaxFloat64(x, y float64) float64 <span class="cov0" title="0">{
+        if x &gt; y </span><span class="cov0" title="0">{
+                return x
+        }</span>
+        <span class="cov0" title="0">return y</span>
+}
+
+func MaxInt(x, y int) int <span class="cov0" title="0">{
+        if x &gt; y </span><span class="cov0" title="0">{
+                return x
+        }</span>
+        <span class="cov0" title="0">return y</span>
+}
+
+func MinInt(x, y int) int <span class="cov0" title="0">{
+        if x &lt; y </span><span class="cov0" title="0">{
+                return x
+        }</span>
+        <span class="cov0" title="0">return y</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">// TCell implementation of paragraph
+//
+// Charles &lt;asciifaceman&gt; Corbett 2023
+//
+//
+
+package widgets
+
+import (
+        "fmt"
+        "image"
+        "unicode"
+
+        "github.com/asciifaceman/tooey"
+        "github.com/gdamore/tcell/v2"
+        "github.com/mattn/go-runewidth"
+)
+
+// NewText returns a basic empty *Text
+func NewText(theme *tooey.Theme) *Text <span class="cov8" title="1">{
+        if theme == nil </span><span class="cov0" title="0">{
+                theme = tooey.DefaultTheme
+        }</span>
+
+        <span class="cov8" title="1">return &amp;Text{
+                Element: *tooey.NewElement(theme),
+                Wrap:    true,
+                Theme:   theme,
+        }</span>
+}
+
+// Text represents a simple styled block of text with wrapping
+// paragraph capabilities
+type Text struct {
+        tooey.Element
+        Content string
+        Theme   *tooey.Theme
+        Wrap    bool
+}
+
+// SetTheme sets the theme for the Text and it's underlying Element
+func (t *Text) SetTheme(theme *tooey.Theme) <span class="cov0" title="0">{
+        t.Theme = theme
+        t.Element.SetTheme(theme)
+}</span>
+
+// DrawableRect returns a set of ints representing
+// the calculated drawable space based on all padding
+// and positioning
+//
+// Returns image.Rectangle
+func (t *Text) DrawableRect() image.Rectangle <span class="cov8" title="1">{
+        // Calculate rect for drawable text
+        minX1 := t.InnerX1() + t.Padding.Left
+        minX2 := t.InnerX2() // - t.Padding.Right
+        minY1 := t.InnerY1() + t.Padding.Top
+        minY2 := t.InnerY2() // - t.Padding.Bottom
+
+        contentRect := image.Rect(minX1, minY1, minX2, minY2)
+        return contentRect
+}</span>
+
+// Draw draws the text to its given Rect taking into account
+// left and right padding, wrapping, etc
+func (t *Text) Draw(s tcell.Screen) <span class="cov8" title="1">{
+        t.Element.Draw(s)
+
+        sw, sh := tooey.DrawableDimensions()
+
+        contentCellLength := len([]rune(t.Content))
+        if contentCellLength == 0 </span><span class="cov0" title="0">{
+                // If the string is empty let's exit
+                // early and save cycles
+                return
+        }</span>
+
+        <span class="cov8" title="1">contentRect := t.DrawableRect()
+
+        if t.Wrap </span><span class="cov8" title="1">{
+                alignedContent := make([][]rune, sh)
+
+                for y := 0; y &lt; sh; y++ </span><span class="cov8" title="1">{
+                        alignedContent[y] = make([]rune, sw)
+                }</span>
+
+                <span class="cov8" title="1">switch t.Theme.Text.Align </span>{
+                case tooey.AlignLeft:<span class="cov8" title="1">
+                        alignedContent = t.ProcessLeftAlignment(contentRect)</span>
+                case tooey.AlignCenter:<span class="cov0" title="0">
+                        alignedContent = t.ProcessCenterAlignment(contentRect)</span>
+                case tooey.AlignRight:<span class="cov8" title="1">
+                        alignedContent = t.ProcessRightAlignment(contentRect)</span>
+                case tooey.AlignFull:<span class="cov8" title="1">
+                        alignedContent = t.ProcessFullAlignment(contentRect)</span>
+                }
+
+                // aligned content is a precalculated grid so
+                // we don't need to worry about placement logic here
+                <span class="cov8" title="1">for y := 0; y &lt; contentRect.Dy(); y++ </span><span class="cov8" title="1">{
+                        for x := 0; x &lt; contentRect.Dx(); x++ </span><span class="cov8" title="1">{
+                                draw := alignedContent[y][x]
+
+                                // handle zero width chars
+                                var comb []rune
+                                w := runewidth.RuneWidth(draw)
+                                if w == 0 </span><span class="cov0" title="0">{
+                                        comb = []rune{draw}
+                                        draw = ' '
+                                        w = 1
+                                }</span>
+                                <span class="cov8" title="1">s.SetContent(x+contentRect.Min.X, y+contentRect.Min.Y, draw, comb, t.Theme.Text.Style)</span>
+                        }
+                }
+        } else<span class="cov0" title="0"> {
+
+                processed := t.ProcessUnwrapped(contentRect.Min.X, sw-contentRect.Min.X)
+                y := contentRect.Min.Y
+                for x := contentRect.Min.X; x &lt; sw; x++ </span><span class="cov0" title="0">{
+                        draw := processed[x]
+                        // handle zero width chars
+                        var comb []rune
+                        w := runewidth.RuneWidth(draw)
+                        if w == 0 </span><span class="cov0" title="0">{
+                                comb = []rune{draw}
+                                draw = ' '
+                                w = 1
+                        }</span>
+                        <span class="cov0" title="0">s.SetContent(x, y, draw, comb, t.Theme.Text.Style)</span>
+                }
+
+        }
+
+}
+
+// FillRuneBuffer prefills a buffer of size image.Rectangle for
+// filling drawable text areas
+//
+// This is unfortunately destructive and prevents things like overlapping
+// which may or may not be desirable but it was the way I could think of
+// to prepare a buffer for managing alignment of text within a text space
+func (t *Text) FillRuneBuffer(r image.Rectangle) [][]rune <span class="cov8" title="1">{
+        buf2 := make([][]rune, r.Dy())
+
+        for y := 0; y &lt; r.Dy(); y++ </span><span class="cov8" title="1">{
+                buf2[y] = make([]rune, r.Dx())
+        }</span>
+
+        <span class="cov8" title="1">for y := 0; y &lt; r.Dy(); y++ </span><span class="cov8" title="1">{
+                for x := 0; x &lt; r.Dx(); x++ </span><span class="cov8" title="1">{
+                        buf2[y][x] = rune(' ')
+                }</span>
+        }
+
+        <span class="cov8" title="1">return buf2</span>
+}
+
+// ProcessLeftAlignment accepts a space of image.Rectangle and processes
+// Text.Content within that space to be left justified, and attempt to
+// wrap word-aware when possible. If the word will fit on a line by itself
+// it will wrap, otherwise it will wrap mid-word.
+//
+// returns [y][x]rune
+func (t *Text) ProcessLeftAlignment(r image.Rectangle) [][]rune <span class="cov8" title="1">{
+
+        content := []rune(t.Content)
+        contentLength := len(content)
+        processed := t.FillRuneBuffer(r)
+
+        // if the entire content's length is less than the width of
+        // the image.Rectangle just spew it really quick and return early
+        if contentLength &lt; r.Dx() </span><span class="cov8" title="1">{
+                for x := 0; x &lt; contentLength; x++ </span><span class="cov8" title="1">{
+                        processed[0][x] = content[x]
+                }</span>
+                <span class="cov8" title="1">return processed</span>
+        }
+
+        <span class="cov8" title="1">offset := 0
+        var previousRune rune
+
+        for y := 0; y &lt; r.Dy(); y++ </span><span class="cov8" title="1">{
+
+                for x := 0; x &lt; r.Dx(); x++ </span><span class="cov8" title="1">{
+
+                        // Attempt to wrap early if a word won't fit
+                        // but only if it fits in the drawable width to start with
+                        if !unicode.IsSpace(content[offset]) </span><span class="cov8" title="1">{
+                                if unicode.IsSpace(previousRune) </span><span class="cov8" title="1">{
+                                        var word []rune
+                                        word = append(word, content[offset])
+                                        for i := offset + 1; i &lt; contentLength; i++ </span><span class="cov8" title="1">{
+                                                if unicode.IsSpace(content[i]) </span><span class="cov8" title="1">{
+                                                        break</span>
+                                                }
+                                                <span class="cov8" title="1">word = append(word, content[i])</span>
+                                        }
+                                        <span class="cov8" title="1">if len(word) &gt; (r.Dx()-x) &amp;&amp; len(word) &lt; (r.Dx()) </span><span class="cov8" title="1">{
+                                                break</span>
+                                        }
+                                }
+                        }
+
+                        <span class="cov8" title="1">processed[y][x] = content[offset]
+                        previousRune = content[offset]
+                        offset++
+
+                        if offset == contentLength </span><span class="cov8" title="1">{
+                                return processed
+                        }</span>
+
+                }
+                <span class="cov8" title="1">block := processed[y]
+                block = tooey.ShiftRuneWhitespaceToRight(block)
+                processed[y] = block</span>
+        }
+
+        <span class="cov8" title="1">return processed</span>
+}
+
+// ProcessRightAlignment accepts a space of image.Rectangle and processes
+// Text.Content within that space to be right justified and attempt to
+// wrap word-aware when possible. If the word will fit on a line by itself
+// it will wrap, otherwise it will wrap mid-word
+//
+// returns [y][x]rune
+func (t *Text) ProcessRightAlignment(r image.Rectangle) [][]rune <span class="cov8" title="1">{
+        leftAligned := t.ProcessLeftAlignment(r)
+
+        for y := 0; y &lt; r.Dy(); y++ </span><span class="cov8" title="1">{
+                block := leftAligned[y]
+                right := tooey.ShiftRuneWhitespaceToLeft(block)
+                leftAligned[y] = right
+        }</span>
+        <span class="cov8" title="1">return leftAligned</span>
+}
+
+// ProcessCenterAlignment ...
+func (t *Text) ProcessCenterAlignment(r image.Rectangle) [][]rune <span class="cov0" title="0">{
+        leftAligned := t.ProcessLeftAlignment(r)
+
+        for y := 0; y &lt; r.Dy(); y++ </span><span class="cov0" title="0">{
+                block := leftAligned[y]
+                full := tooey.SpreadWhitespaceAcrossSliceInterior(block)
+                leftAligned[y] = full
+        }</span>
+
+        <span class="cov0" title="0">return leftAligned</span>
+}
+
+// ProcessFullAlignment ...
+func (t *Text) ProcessFullAlignment(r image.Rectangle) [][]rune <span class="cov8" title="1">{
+
+        leftAligned := t.ProcessLeftAlignment(r)
+
+        for y := 0; y &lt; r.Dy(); y++ </span><span class="cov8" title="1">{
+                block := leftAligned[y]
+                full := tooey.SpreadWhitespaceAcrossSliceInterior(block)
+                leftAligned[y] = full
+        }</span>
+
+        <span class="cov8" title="1">return leftAligned</span>
+}
+
+// Draw ...
+func (t *Text) Draw2(s tcell.Screen) <span class="cov0" title="0">{
+        t.Element.Draw(s)
+
+        row := t.Rectangle.Min.Y + t.Padding.Top
+        col := t.Rectangle.Min.X + t.Padding.Left
+
+        wrapped := "&amp;"
+        previousRune := rune(wrapped[0])
+        var currentWord string
+
+        for i, r := range t.Content </span><span class="cov0" title="0">{
+
+                // Lookahead
+                if !unicode.IsSpace(r) </span><span class="cov0" title="0">{
+                        if unicode.IsSpace(previousRune) </span><span class="cov0" title="0">{
+                        INNER:
+                                for ix := i; i &lt; len(t.Content); i++ </span><span class="cov0" title="0">{
+                                        runeIter := rune(t.Content[ix])
+                                        if unicode.IsSpace(runeIter) </span><span class="cov0" title="0">{
+                                                break INNER</span>
+                                        }
+                                        <span class="cov0" title="0">currentWord = fmt.Sprintf("%s%v", currentWord, runeIter)</span>
+                                }
+
+                                // look ahead to find word
+                                <span class="cov0" title="0">if len([]rune(currentWord)) &gt; (t.Rectangle.X2()-t.Padding.Right)-col </span><span class="cov0" title="0">{
+                                        wrapped := "&amp;"
+                                        previousRune = rune(wrapped[0])
+                                        row++
+                                        col = t.Rectangle.X1() + t.Padding.Left
+                                        continue</span>
+                                }
+
+                        }
+                } else<span class="cov0" title="0"> {
+                        // if alignment is full make sure we aren't starting a new line on a space
+                        if t.Theme.Text.Align == tooey.AlignFull </span><span class="cov0" title="0">{
+                                previousRune = r
+                                continue</span>
+                        }
+                        // see if I am at the beginning of the width and
+                        // skip spaces
+                }
+
+                // if character is a newline advance row and continue
+                <span class="cov0" title="0">if fmt.Sprintf("%v", r) == "\n" </span><span class="cov0" title="0">{
+                        previousRune = r
+                        row++
+                        col = t.Rectangle.X1() + t.Padding.Left
+                        continue</span>
+                }
+
+                // Write the cell
+                <span class="cov0" title="0">s.SetContent(col, row, r, nil, t.Theme.Title.Style)
+                col++
+
+                previousRune = r
+
+                if t.Wrap </span><span class="cov0" title="0">{
+                        if col &gt; t.Rectangle.Max.X-t.Padding.Right </span><span class="cov0" title="0">{
+                                // Wordwrap
+                                row++
+                                col = t.Rectangle.Min.X + t.Padding.Left
+                        }</span>
+                        <span class="cov0" title="0">if row &gt; t.Rectangle.Max.Y </span><span class="cov0" title="0">{
+                                // gobble the remainder
+                                break</span>
+                        }
+                }
+        }
+
+}
+
+// ProcessUnwrapped needs rewritten...
+//
+// returns [y][x]rune
+func (t *Text) ProcessUnwrapped(x int, maxWidth int) map[int]rune <span class="cov0" title="0">{
+        draw := t.Content
+        if runewidth.StringWidth(t.Content) &gt; maxWidth </span><span class="cov0" title="0">{
+                draw = runewidth.Truncate(t.Content, maxWidth, string(tooey.ELLIPSES))
+
+        }</span>
+
+        <span class="cov0" title="0">processed := map[int]rune{}
+
+        col := x
+        for _, r := range draw </span><span class="cov0" title="0">{
+
+                processed[x] = r
+                col++
+        }</span>
+
+        <span class="cov0" title="0">return processed</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
